@@ -1,0 +1,35 @@
+# Two live windows with gemma-4 (LM Studio). The "LLM view" window shows the temporal
+# motion encoding the model actually receives (moving objects = red/green/blue ghosts),
+# next to the live simulation. Start LM Studio + load google/gemma-4-e4b first.
+name: dual-view-gemma
+hypothesis: >
+  Side by side you can see gemma act on a several-frames-stale motion-encoded view
+  while the world has already moved on.
+
+environment:
+  env_id: ALE/Breakout-v5
+  game_fps: 3.0
+  frameskip: 4
+  max_steps: 300
+  render: false
+
+agent:
+  kind: openai
+  params:
+    model: google/gemma-4-e4b
+    base_url: http://localhost:1234/v1
+    api_key: lm-studio
+    max_tokens: 700
+    temperature: 0.0
+    image_upscale: 3
+    response_format: json_schema
+    perception: temporal     # the LLM-view window shows this encoding
+    observe_first: true
+
+run:
+  seed: 0
+  episodes: 1
+  on_stale_action: repeat
+  output_dir: results
+  visualize: true
+  sim_scale: 3

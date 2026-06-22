@@ -1,0 +1,50 @@
+[project]
+name = "visual-atari"
+version = "0.1.0"
+description = "Scientific experiment: can vision LLMs play Atari in real time, acting asynchronously while the game runs on its own clock?"
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "ale-py>=0.10",
+    "gymnasium[atari,other]>=1.0",
+    "numpy>=1.26",
+    "pillow>=10.0",
+    "anthropic>=0.40",
+    "openai>=1.40",
+    "pyyaml>=6.0",
+    "pandas>=2.0",
+]
+
+[project.optional-dependencies]
+# Live rendering / plotting while you iterate. Optional so headless runs stay light.
+viz = [
+    "matplotlib>=3.8",
+    "opencv-python>=4.9",
+]
+# In-process local vision model (kind: local) — no server, lowest latency.
+# torch is pulled from the AMD ROCm channel (see [tool.uv] below) to use the Radeon
+# iGPU. For a CPU-only or NVIDIA box, change the index URL accordingly.
+local = [
+    "torch>=2.2",
+    "transformers>=4.49,<5",   # 5.x broke SmolVLM processor loading; pin to stable 4.x
+    "accelerate>=0.30",
+    "torchvision",
+    "num2words>=0.5",
+]
+
+[tool.uv.sources]
+torch = { index = "pytorch-rocm" }
+
+[[tool.uv.index]]
+name = "pytorch-rocm"
+url = "https://download.pytorch.org/whl/rocm6.4"
+
+[project.scripts]
+run-experiment = "visual_atari.experiment:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/visual_atari"]

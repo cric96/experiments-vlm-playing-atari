@@ -1,0 +1,28 @@
+# The system-under-test: Claude vision playing Breakout in real time.
+# Requires ANTHROPIC_API_KEY in the environment. Costs tokens per decision.
+name: breakout-claude
+hypothesis: >
+  A vision LLM acting asynchronously can outperform a random policy on Breakout
+  despite per-decision latency, but its score degrades as game_fps rises (because
+  each decision becomes more stale relative to the world).
+
+environment:
+  env_id: ALE/Breakout-v5
+  game_fps: 5.0       # GAP: start slow. Sweep {2, 5, 10, 30} to map score-vs-staleness.
+  frameskip: 4
+  max_steps: 1000
+  render: false
+
+agent:
+  kind: claude
+  params:
+    model: claude-opus-4-8   # GAP: also try claude-haiku-4-5 — faster may win in real time
+    max_tokens: 256
+    image_upscale: 3
+    # system_prompt: |     # GAP: drop in a game-specific strategy prompt (see claude_agent.py)
+
+run:
+  seed: 0
+  episodes: 3
+  on_stale_action: repeat
+  output_dir: results

@@ -1,0 +1,34 @@
+# Local vision model served by LM Studio (OpenAI-compatible API on :1234).
+# In LM Studio: load google/gemma-4-e4b and start the local server.
+name: breakout-lmstudio
+hypothesis: >
+  A local vision model served by LM Studio can act asynchronously on Breakout;
+  measure how its latency and perception limits trade off against game speed.
+
+environment:
+  env_id: ALE/Breakout-v5
+  game_fps: 3.0       # GAP: local models are slow — start low, then sweep up
+  frameskip: 4
+  max_steps: 1000
+  render: false       # set true to watch it play (opens a window)
+
+agent:
+  kind: openai        # OpenAICompatibleAgent — same backend, different base_url
+  params:
+    model: google/gemma-4-e4b
+    base_url: http://localhost:1234/v1   # LM Studio's OpenAI-compatible endpoint
+    api_key: lm-studio                   # LM Studio ignores it; must be non-empty
+    # gemma-4-e4b is a THINKING model — its reasoning eats output tokens before the
+    # final JSON answer. Give generous headroom or `content` comes back empty.
+    max_tokens: 600
+    temperature: 0.0
+    image_upscale: 3
+    # NOTE: gemma-4-e4b must be a vision-capable build for image input to work.
+    # If it can't see images, the agent safely falls back to NOOP and you'll see it
+    # in results (action_age grows, score stays at the random floor).
+
+run:
+  seed: 0
+  episodes: 3
+  on_stale_action: repeat
+  output_dir: results

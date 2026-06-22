@@ -1,0 +1,35 @@
+# Smarter perception: motion encoding + describe-then-decide, on gemma-4 via LM Studio.
+# Compare its score against configs/lmstudio_breakout.yaml (single frame) to measure
+# how much motion perception helps.
+name: breakout-gemma-temporal
+hypothesis: >
+  Encoding motion (last 3 frames in RGB channels) plus an explicit observe-then-act
+  step lets gemma-4 track the ball and beats the single-static-frame baseline.
+
+environment:
+  env_id: ALE/Breakout-v5
+  game_fps: 3.0
+  frameskip: 4
+  max_steps: 1000
+  render: false       # set true to watch
+
+agent:
+  kind: openai
+  params:
+    model: google/gemma-4-e4b
+    base_url: http://localhost:1234/v1
+    api_key: lm-studio
+    max_tokens: 700           # thinking model + observation field: leave headroom
+    temperature: 0.0
+    image_upscale: 3
+    response_format: json_schema
+    # --- the smart bits ---
+    perception: temporal      # single | stack | temporal | alpha
+    history: 4                # used by stack/alpha (temporal always uses 3)
+    observe_first: true       # describe the scene, then act, in one call
+
+run:
+  seed: 0
+  episodes: 3
+  on_stale_action: repeat
+  output_dir: results

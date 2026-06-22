@@ -1,0 +1,24 @@
+# Baseline control run: random agent. Costs nothing, validates the whole pipeline.
+name: breakout-random-baseline
+hypothesis: >
+  A uniform-random policy establishes the floor score on Breakout under the
+  asynchronous regime; any vision model must beat this to be worth reporting.
+
+environment:
+  env_id: ALE/Breakout-v5
+  game_fps: 15.0      # GAP: tune. Lower = kinder to a slow model; 60 = real Atari speed.
+  frameskip: 4
+  max_steps: 2000
+  render: false
+
+agent:
+  kind: random
+  params:
+    seed: 0
+    think_time_s: 0.0   # set e.g. 1.5 to *simulate* model latency and stress-test async
+
+run:
+  seed: 0
+  episodes: 3
+  on_stale_action: repeat   # "repeat" (sticky) or "noop"
+  output_dir: results

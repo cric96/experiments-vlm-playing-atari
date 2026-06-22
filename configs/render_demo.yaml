@@ -1,0 +1,23 @@
+# Watch a game play live in a window. Uses the random agent so it costs nothing —
+# swap agent.kind to claude/openai to watch a real model play.
+name: render-demo
+hypothesis: "Visual sanity check: confirm the GUI window and async loop behave."
+
+environment:
+  env_id: ALE/Breakout-v5
+  game_fps: 15.0
+  frameskip: 4
+  max_steps: 600
+  render: true        # <-- opens a window (needs a display; [viz] extra recommended)
+
+agent:
+  kind: random
+  params:
+    seed: 0
+    think_time_s: 0.0   # try 1.0 to SEE the game keep moving while the agent "thinks"
+
+run:
+  seed: 0
+  episodes: 1
+  on_stale_action: repeat
+  output_dir: results

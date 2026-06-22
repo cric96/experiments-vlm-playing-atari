@@ -1,0 +1,45 @@
+# In-process local VLM — no server, no network. Lowest latency path.
+# Install: uv sync --extra local   (pulls torch from the ROCm channel for the iGPU)
+# Run on the Radeon 890M (gfx1150) — the HSA override makes ROCm accept the iGPU:
+#   HSA_OVERRIDE_GFX_VERSION=11.0.0 uv run run-experiment configs/local_smolvlm.yaml
+# (Without it, torch may not see the iGPU and falls back to CPU — still works, slower.)
+name: breakout-local-smolvlm
+hypothesis: >
+  An in-process tiny VLM (SmolVLM-256M) removes all network latency; on the 890M iGPU it
+  should reach a far higher decision rate than any remote API, at lower per-call latency.
+
+environment:
+  env_id: ALE/Breakout-v5
+  game_fps: 10.0      # push it — local inference should keep up better
+  frameskip: 4
+  max_steps: 1000
+  render: false
+
+agent:
+  kind: local
+  params:
+    model: HuggingFaceTB/SmolVLM2-2.2B-Instruct   # GAP: -500M is stronger but slower
+    ad_hoc_instruction: |
+      HOW TO READ THE INPUT IMAGE:
+      - This single image combines the last 3 game frames using color channels.
+      - Stationary objects (like your paddle and the wall bricks) appear GREY or WHITE.
+      - Moving objects (like the ball) leave a colored trail: RED (oldest position) -> GREEN (middle position) -> BLUE (newest position).
+      - The direction of the color trail from RED to BLUE shows where the ball is traveling. The BLUE dot is the CURRENT position of the ball.
+      
+      CRITICAL MANDATORY INSTRUCTIONS:
+      - STARTING STATE: If the ball is NOT visible on the screen, or at the start of a round, you MUST immediately return action 1 (FIRE) to launch the ball. Do NOT return 0.
+      - BALL MOVING STATE: When the ball is moving, look at the BLUE dot (the current position of the ball) relative to your grey paddle at the bottom. Return action 2 (RIGHT) if the BLUE dot is to the right of your paddle, or action 3 (LEFT) if the BLUE dot is to the left of your paddle, to keep your paddle under the ball. Avoid 0 (NOOP) unless the paddle is perfectly aligned under the ball.
+    device: auto            # auto -> cuda (ROCm) if visible, else cpu
+    max_new_tokens: 4       # only a tiny integer is needed
+    action_history_len: 3
+    perception: temporal
+    image_upscale: 3        # native res -> fewer vision tokens -> ~235ms on the 890M iGPU
+    image_splitting: false  # CRITICAL: tiling explodes token count (~2.6s -> 235ms)
+
+run:
+  seed: 0
+  episodes: 3
+  on_stale_action: repeat
+  output_dir: results
+  visualize: true
+  sim_scale: 3

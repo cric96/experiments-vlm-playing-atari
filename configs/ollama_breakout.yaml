@@ -1,0 +1,35 @@
+# Local, offline, zero-cost: a vision model served by Ollama via its OpenAI-compatible API.
+# First:  ollama pull llava   (or qwen2.5vl / llama3.2-vision)
+#         ollama serve         (usually already running)
+name: breakout-ollama
+hypothesis: >
+  A small local vision model (served by Ollama) can act asynchronously on Breakout;
+  its higher latency and weaker perception should make staleness bite harder than a
+  frontier model, widening the score gap as game_fps rises.
+
+environment:
+  env_id: ALE/Breakout-v5
+  game_fps: 3.0       # GAP: local models are slow — start very low, then sweep up
+  frameskip: 4
+  max_steps: 1000
+  render: false
+
+agent:
+  kind: ollama        # alias of "openai"; same OpenAICompatibleAgent
+  params:
+    model: llava                         # GAP: any local vision model you've pulled
+    base_url: http://localhost:11434/v1  # Ollama's OpenAI-compatible endpoint
+    api_key: ollama                      # ignored by Ollama; required to be non-empty
+    max_tokens: 128
+    temperature: 0.0
+    image_upscale: 3
+    # For OpenAI proper instead of Ollama:
+    #   base_url: https://api.openai.com/v1
+    #   model: gpt-4o
+    #   api_key: ${OPENAI_API_KEY}   # NOTE: expand this yourself / set in code; YAML won't.
+
+run:
+  seed: 0
+  episodes: 3
+  on_stale_action: repeat
+  output_dir: results

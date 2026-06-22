@@ -1,0 +1,44 @@
+# OpenRouter (OpenAI-compatible). Provide the key as an env var:
+#   export OPENROUTER_API_KEY=...
+#
+# ⚠️ morph/morph-v3-large is a code "fast-apply" model — it has NO image input. On this
+# visual task it can't see the screenshots, so it will fall back to NOOP (flat score).
+# It's wired here as requested, but to actually PLAY pick a VISION model on OpenRouter,
+# e.g.: google/gemini-2.5-flash, openai/gpt-4o, qwen/qwen2.5-vl-72b-instruct,
+#       anthropic/claude-sonnet-4.5. Check the model's "Modalities: image" on OpenRouter.
+name: breakout-openrouter-morph
+hypothesis: >
+  Plumbing check for OpenRouter. (morph-v3-large has no vision, so expect random-floor
+  scores; swap in a vision model to get a real result.)
+
+environment:
+  env_id: ALE/Breakout-v5
+  game_fps: 5.0
+  frameskip: 4
+  max_steps: 1000
+  render: false
+
+agent:
+  kind: openai
+  params:
+    model: morph/morph-v3-large
+    base_url: https://openrouter.ai/api/v1
+    api_key: OPENROUTER_API_KEY        # resolved from the env var of this name
+    max_tokens: 256
+    temperature: 0.0
+    image_upscale: 2
+    response_format: text              # safest across OpenRouter-routed models
+    perception: single
+    observe_first: false
+    # Optional OpenRouter ranking headers (harmless to omit):
+    extra_headers:
+      HTTP-Referer: https://github.com/your/repo
+      X-Title: visual-atari
+
+run:
+  seed: 0
+  episodes: 3
+  on_stale_action: repeat
+  output_dir: results
+  visualize: false
+  sim_scale: 3

@@ -1,0 +1,26 @@
+# Two live windows, zero cost: random agent with a simulated 1s "think time".
+# Watch the Simulation window run smoothly while the LLM-view window lags behind and
+# its "stale: N frames" counter climbs — that gap is the latency the experiment studies.
+name: dual-view-demo
+hypothesis: "Visual demo: the LLM view lags the live simulation by the decision latency."
+
+environment:
+  env_id: ALE/Breakout-v5
+  game_fps: 15.0
+  frameskip: 4
+  max_steps: 400
+  render: false        # use the dual windows below, not gym's single window
+
+agent:
+  kind: random
+  params:
+    seed: 0
+    think_time_s: 1.0  # simulate model latency so the lag is visible
+
+run:
+  seed: 0
+  episodes: 1
+  on_stale_action: repeat
+  output_dir: results
+  visualize: true      # <-- opens "Simulation" + "LLM view" windows
+  sim_scale: 3

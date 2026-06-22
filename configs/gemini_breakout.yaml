@@ -1,0 +1,38 @@
+# Google Gemini via its OpenAI-compatible endpoint.
+# Provide the key as an env var (recommended — keeps it out of this file):
+#   export GEMINI_API_KEY=...
+# The api_key below resolves "GEMINI_API_KEY" from the environment; you can also paste a
+# literal key, or use ${GEMINI_API_KEY} / env:GEMINI_API_KEY.
+name: breakout-gemini
+hypothesis: >
+  A fast hosted vision model (Gemini Flash) acting asynchronously beats the random
+  floor on Breakout; its lower latency than a local model should keep actions fresher.
+
+environment:
+  env_id: ALE/Breakout-v5
+  game_fps: 5.0       # GAP: Gemini Flash is fast — you can push fps higher than local models
+  frameskip: 4
+  max_steps: 1000
+  render: false
+
+agent:
+  kind: openai
+  params:
+    model: gemini-3.1-flash-lite               # GAP: or gemini-2.0-flash / gemini-2.5-pro
+    base_url: https://generativelanguage.googleapis.com/v1beta/openai/
+    api_key: GEMINI_API_KEY               # resolved from the env var of this name
+    max_tokens: 256
+    temperature: 0.0
+    image_upscale: 3
+    response_format: json_schema          # Gemini supports it; switch to "text" if needed
+    perception: single                  # single | stack | temporal | alpha
+    observe_first: alpha
+
+run:
+  seed: 0
+  episodes: 3
+  on_stale_action: repeat
+  output_dir: results
+  visualize: false                        # set true for the two live windows
+  sim_scale: 3
+  visualize: true

@@ -1,0 +1,33 @@
+# Watch gemma-4 (LM Studio) play Breakout live. Short, single episode.
+name: breakout-gemma-gui
+hypothesis: >
+  gemma-4-e4b (~1.4s/decision) acting asynchronously beats NOOP but plays with
+  several frames of staleness per action at low game speed.
+
+environment:
+  env_id: ALE/Breakout-v5
+  game_fps: 3.0
+  frameskip: 4
+  max_steps: 150     # ~50s of game clock; keep it watchable
+  render: true       # opens the live window on your display
+
+agent:
+  kind: openai
+  params:
+    model: google/gemma-4-e4b
+    base_url: http://localhost:1234/v1
+    api_key: lm-studio
+    max_tokens: 600
+    temperature: 0.0
+    image_upscale: 3
+    response_format: json_schema
+    # --- the smart bits ---
+    perception: temporal      # single | stack | temporal | alpha
+    history: 4                # used by stack/alpha (temporal always uses 3)
+    observe_first: true       # describe the scene, then act, in one call
+
+run:
+  seed: 0
+  episodes: 1
+  on_stale_action: repeat
+  output_dir: results

@@ -1,0 +1,36 @@
+# SUPER-FAST Gemini: outputs only the action integer, thinking off, tiny tokens.
+# For real-time play where the model must keep up with the game clock.
+#   export GEMINI_API_KEY=...
+name: breakout-gemini-fast
+hypothesis: >
+  Stripping output to a bare action integer and disabling reasoning cuts per-decision
+  latency enough to raise the agent's effective control rate (decisions_per_100_frames)
+  and let it track the ball at higher game speeds.
+
+environment:
+  env_id: ALE/Breakout-v5
+  game_fps: 10.0      # push it — fast mode is meant to keep up here
+  frameskip: 4
+  max_steps: 1000
+  render: false
+
+agent:
+  kind: openai
+  params:
+    model: gemma-4-26b-a4b-it
+    base_url: https://generativelanguage.googleapis.com/v1beta/openai/
+    api_key: GEMINI_API_KEY
+    fast: true              # <-- bare integer output, no JSON, no observation, terse prompt
+    reasoning_effort: none  # disable Gemini thinking (the big latency cost)
+    max_tokens: 16          # enough for one integer
+    temperature: 0.0
+    image_upscale: 1
+    #perception: stack      # one image = least to upload/process; fastest
+
+run:
+  seed: 0
+  episodes: 3
+  on_stale_action: repeat
+  output_dir: results
+  visualize: true
+  sim_scale: 3
